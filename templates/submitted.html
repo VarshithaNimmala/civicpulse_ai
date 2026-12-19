@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Complaint submitted{% endblock %}
+{% block content %}
+<section class="panel success-panel">
+  <p class="eyebrow">COMPLAINT RECEIVED</p><h1>Your report is in the system.</h1>
+  <p>Save this tracking ID. You can use it to see status updates and notifications.</p>
+  <div class="tracking">{{ code }}</div>
+  <a class="button-link" href="{{ url_for('track', code=code) }}">Track this complaint</a>
+</section>
+<section class="panel">
+  <h2>Gemini AI analysis</h2>
+  {% if image_analyzed %}<p class="flash success">Photo-based AI analysis was used. Please review the suggestion; image analysis can be imperfect.</p>{% endif %}
+  <div class="result-grid"><div><small>Category</small><strong>{{ ai.category }}</strong></div><div><small>Severity</small><strong>{{ ['','Low','Medium','High'][ai.severity] }}</strong></div><div><small>Department</small><strong>{{ department }}</strong></div></div>
+  <p><strong>AI summary:</strong> {{ ai.summary }}</p>
+  {% if latitude is not none and longitude is not none %}
+    <p><strong>GPS coordinates:</strong> {{ "%.7f"|format(latitude) }}, {{ "%.7f"|format(longitude) }}</p>
+    <p><a href="https://www.google.com/maps?q={{ latitude }},{{ longitude }}" target="_blank" rel="noopener noreferrer">Open reported GPS location in Google Maps ↗</a></p>
+  {% else %}
+    <p class="muted">No GPS coordinates were attached; the landmark entered in the form was saved.</p>
+  {% endif %}
+  {% if duplicate %}<p class="flash success">Potential duplicate detected (text similarity {{ "%.0f"|format(similarity * 100) }}%). Your report was added to the existing issue group.</p>{% else %}<p class="flash success">No matching active issue was found at this location. A new issue was created.</p>{% endif %}
+</section>
+{% endblock %}

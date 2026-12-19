@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<section class="hero"><p class="eyebrow">MUNICIPAL VIEW</p><h1>Issue management</h1><p>Review grouped complaints and update their progress.</p></section>
+<section class="panel">
+{% if issues %}<div class="table-wrap"><table><thead><tr><th>Issue</th><th>Location</th><th>Department</th><th>Reports</th><th>Severity</th><th>Status</th><th>Update</th></tr></thead><tbody>
+{% for item in issues %}<tr><td>#{{ item.id }} · {{ item.category }}</td><td>{{ item.location }}</td><td>{{ item.department }}</td><td>{{ item.report_count }}</td><td>{{ ['','Low','Medium','High'][item.severity] }}</td><td>{{ item.status }}</td><td><form class="inline-form" method="post" action="{{ url_for('update_status', issue_id=item.id) }}"><select name="status">{% for s in statuses %}<option {% if s == item.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button type="submit">Save</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">No issues to manage yet.</p>{% endif %}
+</section>
+<p class="hint">Hackathon demo note: this admin page is not password-protected. Do not expose it publicly with real citizen data.</p>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Track complaint{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Track your complaint</h1>
+  <form method="get" action="{{ url_for('track') }}" class="inline-form"><input name="code" value="{{ code }}" placeholder="Example: CP-00001" required><button type="submit">Track</button></form>
+  {% if code and not report %}<p class="flash error">No report found for {{ code }}. Check your tracking ID.</p>{% endif %}
+  {% if report and issue %}
+    <div class="result-grid"><div><small>Tracking ID</small><strong>{{ code }}</strong></div><div><small>Issue</small><strong>#{{ issue.id }} · {{ issue.category }}</strong></div><div><small>Status</small><strong>{{ issue.status }}</strong></div></div>
+    <p><strong>Location:</strong> {{ issue.location }}</p>
+    {% if report.latitude is not none and report.longitude is not none %}
+      <p><strong>GPS coordinates:</strong> {{ "%.7f"|format(report.latitude) }}, {{ "%.7f"|format(report.longitude) }}</p>
+      <p><a href="https://www.google.com/maps?q={{ report.latitude }},{{ report.longitude }}" target="_blank" rel="noopener noreferrer">View reported location in Google Maps ↗</a></p>
+    {% else %}
+      <p class="muted">No GPS coordinates were recorded for this report.</p>
+    {% endif %}
+    <p><strong>Department:</strong> {{ issue.department }}</p><p><strong>Reports grouped:</strong> {{ issue.report_count }}</p>
+    <h2>Notifications</h2>
+    {% for n in notifications %}<div class="notification"><strong>{{ n.message }}</strong><small>{{ n.created_at }}</small></div>{% else %}<p class="muted">No updates yet.</p>{% endfor %}
+  {% endif %}
+</section>
+{% endblock %}
